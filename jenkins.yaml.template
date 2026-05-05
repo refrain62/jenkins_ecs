@@ -1,0 +1,31 @@
+# Jenkins Configuration as Code (JCasC) 設定テンプレート
+jenkins:
+  systemMessage: "AWS ECS (Blue/Green Deployment) 上で稼働中のJenkinsです"
+  numExecutors: 0 # コントローラー自身ではビルドを実行しない
+  scmCheckoutRetryCount: 2
+  mode: EXCLUSIVE # ラベルに一致するジョブのみ実行
+
+  clouds:
+    - ecs:
+        name: "ecs-cloud"
+        cluster: "REPLACE_WITH_CLUSTER_ARN"
+        regionName: "REPLACE_WITH_REGION"
+        jenkinsUrl: "REPLACE_WITH_ALB_URL"
+        instanceCap: 10 # 同時に起動するエージェントタスクの最大数
+        templates:
+          - label: "ecs-agent"
+            name: "ecs-agent"
+            image: "jenkins/inbound-agent:latest"
+            launchType: "FARGATE"
+            remoteFSRoot: "/home/jenkins"
+            memory: 2048
+            cpu: 512
+            assignPublicIp: false
+            securityGroups: "REPLACE_WITH_CONTROLLER_SG"
+            subnets: "REPLACE_WITH_PRIVATE_SUBNETS"
+            executionRole: "REPLACE_WITH_EXECUTION_ROLE_ARN"
+            taskrole: "REPLACE_WITH_CONTROLLER_ROLE_ARN"
+
+unclassified:
+  location:
+    url: "REPLACE_WITH_ALB_URL"

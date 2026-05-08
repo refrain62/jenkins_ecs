@@ -1,0 +1,8 @@
+# OpenTofu / Terraform
+.terraform/
+*.tfstate
+*.tfstate.backup
+*.tfvars
+*.tfvars.json
+
+# .terraform.lock.hcl is NOT ignored as it's recommended to commit it

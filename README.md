@@ -84,17 +84,19 @@
 ### プロジェクト構成
 ```text
 .
-├── main.tf                 # プロバイダー設定
-├── variables.tf            # 変数定義
-├── outputs.tf              # 設定に必要な情報の出力
-├── vpc.tf                  # ネットワーク (VPC, Subnet, NATGW)
-├── efs.tf                  # ストレージ (EFS + Access Points)
-├── iam.tf                  # 権限管理 (ECS Task/Execution Role)
-├── security_groups.tf      # セキュリティグループ
-├── alb.tf                  # ロードバランサー (B/G用リスナー)
-├── ecs_cluster.tf          # ECSクラスター
-├── ecs_services.tf         # Jenkinsサービス (Blue/Green)
-├── jenkins.yaml.template   # Jenkins JCasC 設定テンプレート
+├── terraform/              # インフラ定義 (OpenTofu)
+│   ├── main.tf             # プロバイダー設定
+│   ├── variables.tf        # 変数定義
+│   ├── outputs.tf          # 設定に必要な情報の出力
+│   ├── vpc.tf              # ネットワーク (VPC, Subnet, NATGW)
+│   ├── efs.tf              # ストレージ (EFS + Access Points)
+│   ├── iam.tf              # 権限管理 (ECS Task/Execution Role)
+│   ├── security_groups.tf  # セキュリティグループ
+│   ├── alb.tf              # ロードバランサー (B/G用リスナー)
+│   ├── ecs_cluster.tf      # ECSクラスター
+│   └── ecs_services.tf     # Jenkinsサービス (Blue/Green)
+├── jenkins/                # Jenkins設定関連
+│   └── jenkins.yaml.template # Jenkins JCasC 設定テンプレート
 └── scripts/
     └── sync_jenkins_data.sh # 環境間データ同期スクリプト
 ```
@@ -103,11 +105,11 @@
 1.  **データの同期**: 
     `scripts/sync_jenkins_data.sh` を使用して、稼働中の環境（例: Blue）から新しい環境（例: Green）へデータを同期します。
 2.  **IaCの更新**: 
-    `ecs_services.tf` でGreenサービスの `desired_count` を `1` に設定し、イメージタグ等を更新して `tofu apply` を実行します。
+    `terraform/ecs_services.tf` でGreenサービスの `desired_count` を `1` に設定し、イメージタグ等を更新して `tofu apply` を実行します。
 3.  **動作確認**: 
     ALBのテスト用ポート（デフォルト: 8080）にアクセスし、新しい環境が正しく動作しているか確認します。
 4.  **トラフィック切り替え**: 
     ALBのプロダクションリスナー（Port 80）のターゲットグループをGreenに変更し、本番トラフィックを切り替えます。
 
 ### 並列エージェントの利用
-Jenkins管理画面の「システムの管理」→「システム設定」→「クラウド」にあるECSの設定を確認してください。`jenkins.yaml.template` の内容が反映されていれば、ジョブ実行時に自動的にFargateタスクが起動し、並列でビルドが行われます。
+Jenkins管理画面の「システムの管理」→「システム設定」→「クラウド」にあるECSの設定を確認してください。`jenkins/jenkins.yaml.template` の内容が反映されていれば、ジョブ実行時に自動的にFargateタスクが起動し、並列でビルドが行われます。

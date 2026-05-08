@@ -48,16 +48,29 @@
 | 3.2 | Jenkins設定 | ECS Pluginの設定（並列エージェント用） | 完了 | Template作成済 |
 | 4.1 | 運用フロー | データ同期スクリプト（Blue -> Green）の作成 | 完了 | scripts/sync_jenkins_data.sh |
 | 4.2 | 運用フロー | 切り替え手順（OpenTofu apply）の確立 | 完了 | READMEに記載 |
-
+| 5.1 | 開発環境 | miniStack (AWS互換) 対応 | 完了 | main.tf のエンドポイント設定 |
 
 ---
 
 ## 4. 実装ステップの詳細
 
+### 開発環境のセットアップ (miniStack)
+本プロジェクトはローカル開発環境として [miniStack](https://github.com/ministackorg/ministack) を使用します。
+
+1.  **miniStackの起動**: `awsl` コマンドが使用可能な状態でエミュレーターを起動してください。
+2.  **OpenTofuの設定**: `terraform/main.tf` にて、すべてのエンドポイントが `http://localhost:4566` に向くよう構成されています。
+3.  **初期化**:
+    ```bash
+    cd terraform
+    tofu init
+    ```
+    ※ `tofu` コマンドにパスが通っていない場合は、フルパスを指定して実行してください。
+
 ### フェーズ 1: 基盤構築 (OpenTofu)
 1. ネットワークとセキュリティグループの定義。
 2. JenkinsコントローラーがECSエージェントを起動するためのIAM権限設定。
 3. EFSのセットアップと、各サブネットへのマウント。
+4. **JCasC設定の自動化**: `terraform/jcasc.tf` により、Jenkinsの設定がSSMパラメータストア経由で自動適用されます。
 
 ### フェーズ 2: Jenkinsコントローラーの展開
 1. `jenkins-blue` と `jenkins-green` の2つのサービスを定義。

@@ -14,6 +14,10 @@ resource "aws_ecs_task_definition" "jenkins_controller" {
     {
       name  = "jenkins-controller"
       image = "jenkins/jenkins:lts" # 本番運用ではバージョンを固定（例: jenkins/jenkins:2.440.3-lts）
+      
+      # 起動時にSSMから取得した設定をYAMLファイルとして書き出す
+      entryPoint = ["sh", "-c", "echo \"$JCASC_CONTENT\" > /var/jenkins_home/casc.yaml && exec /usr/bin/tini -- /usr/local/bin/jenkins.sh"]
+      
       portMappings = [
         {
           containerPort = 8080 # JenkinsのWeb画面用
@@ -30,6 +34,16 @@ resource "aws_ecs_task_definition" "jenkins_controller" {
         {
           name  = "JAVA_OPTS"
           value = "-Djenkins.install.runSetupWizard=false" # 初期セットアップウィザードをスキップ
+        },
+        {
+          name  = "CASC_JENKINS_CONFIG"
+          value = "/var/jenkins_home/casc.yaml" # JCasCの設定ファイルのパスを指定
+        }
+      ]
+      secrets = [
+        {
+          name      = "JCASC_CONTENT"
+          valueFrom = aws_ssm_parameter.jenkins_config.arn
         }
       ]
       mountPoints = [

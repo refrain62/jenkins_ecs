@@ -22,6 +22,27 @@ resource "aws_iam_role_policy_attachment" "ecs_task_execution_role_policy" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 }
 
+# SSMパラメータストア（JCasC設定）の読み取り権限を追加
+resource "aws_iam_role_policy" "ssm_read_policy" {
+  name = "${var.project_name}-ssm-read-policy"
+  role = aws_iam_role.ecs_task_execution_role.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "ssm:GetParameters",
+          "secretsmanager:GetSecretValue", # SecureStringを使う場合に必要
+          "kms:Decrypt"                    # デフォルトのSSM KMSキーを使用する場合に必要になることがある
+        ]
+        Resource = "*" # 本来は特定のリソースに絞るべきだが、簡略化のため
+      }
+    ]
+  })
+}
+
 # Jenkinsコントローラー用タスクロール（Jenkins本体がAWSリソースを操作するための権限）
 resource "aws_iam_role" "jenkins_controller_role" {
   name = "${var.project_name}-jenkins-controller-role"
